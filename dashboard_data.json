@@ -1,0 +1,121 @@
+{
+  "summary": {
+    "total_customers": "895,117",
+    "successful_renewals": "563,758",
+    "failed_renewals": "331,359",
+    "total_raw": 895117,
+    "successful_raw": 563758,
+    "failed_raw": 331359,
+    "success_percentage": 62.98,
+    "failure_percentage": 37.02
+  },
+  "charts": {
+    "status_distribution": {
+      "labels": [
+        "Successful Renewals",
+        "Failed Renewals"
+      ],
+      "data": [
+        563758,
+        331359
+      ],
+      "percentages": [
+        62.98,
+        37.02
+      ]
+    },
+    "contract_value_hist": {
+      "labels": [
+        "<",
+        "25k-50k",
+        "50k-75k",
+        "75k-100k",
+        "100k-150k",
+        "150k-200k",
+        "200k-250k",
+        "250k-300k"
+      ],
+      "counts": [
+        32804,
+        177177,
+        201081,
+        155987,
+        177472,
+        78602,
+        35398,
+        16746
+      ]
+    },
+    "satisfaction_dist": {
+      "labels": [
+        "1.0 - 2.5 (Poor)",
+        "2.5 - 4.0 (Fair)",
+        "4.0 - 5.5 (Average)",
+        "5.5 - 7.0 (Good)",
+        "7.0 - 8.5 (Very Good)",
+        "8.5 - 10.0 (Excellent)"
+      ],
+      "counts": [
+        3292,
+        29104,
+        129237,
+        275487,
+        281765,
+        176232
+      ]
+    },
+    "contract_type_risk": {
+      "categories": [
+        "Basic",
+        "Enterprise",
+        "Premium",
+        "Standard"
+      ],
+      "renewed": [
+        140625,
+        84350,
+        141342,
+        197441
+      ],
+      "failed": [
+        82748,
+        49811,
+        82106,
+        116694
+      ],
+      "failure_rate": [
+        37.04,
+        37.13,
+        36.75,
+        37.15
+      ]
+    },
+    "model_comparison": {
+      "models": [
+        "Decision Tree (Trained)",
+        "Random Forest",
+        "Logistic Regression"
+      ],
+      "accuracy": [
+        67.7,
+        71.4,
+        63.8
+      ],
+      "precision": [
+        54.5,
+        58.2,
+        51.0
+      ],
+      "recall": [
+        67.54,
+        64.1,
+        59.4
+      ],
+      "f1_score": [
+        60.32,
+        61.0,
+        54.9
+      ]
+    }
+  }
+}

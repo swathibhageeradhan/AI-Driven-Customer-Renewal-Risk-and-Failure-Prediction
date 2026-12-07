@@ -1,0 +1,338 @@
+{% extends 'base.html' %}
+
+{% block title %}Predict Renewal Risk - Customer Input Form{% endblock %}
+
+{% block content %}
+<div class="app-wrapper">
+  <!-- Navigation Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="{{ url_for('dashboard') }}" class="sidebar-brand">
+        <div class="brand-icon-box">
+          <i class="fa-solid fa-chart-pie"></i>
+        </div>
+        <div class="brand-text">
+          <h2>Renewal AI</h2>
+          <span>Risk Analytics</span>
+        </div>
+      </a>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="sidebar-heading">Navigation</li>
+      <li>
+        <a href="{{ url_for('dashboard') }}" class="sidebar-link">
+          <i class="fa-solid fa-gauge-high"></i>
+          <span>Dashboard</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('predict') }}" class="sidebar-link active">
+          <i class="fa-solid fa-user-check"></i>
+          <span>Customer Prediction</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('model_performance') }}" class="sidebar-link">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Model Performance</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <a href="{{ url_for('logout') }}" class="sidebar-logout">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+        <span>Logout</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content Wrapper -->
+  <div class="main-wrapper">
+    <!-- Top Section Header -->
+    <header class="top-header">
+      <div class="header-title-box">
+        <h1>
+          <i class="fa-solid fa-calculator" style="color: #7c3aed;"></i>
+          Customer Renewal Risk Prediction
+        </h1>
+        <p>Enter client contract, usage, and engagement metrics for instant ML evaluation</p>
+      </div>
+
+      <div class="header-user-actions">
+        <div class="welcome-pill">
+          <div class="user-avatar-sm">
+            {{ (user.fullname or user.username)[0] | upper }}
+          </div>
+          <span>Welcome, <strong>{{ user.fullname or user.username }}</strong></span>
+        </div>
+
+        <a href="{{ url_for('logout') }}" class="btn-header-logout" title="Sign out">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          <span>Logout</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Content Body -->
+    <main class="content-body">
+      <!-- Flash Messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+              <div>{{ message }}</div>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <!-- Banner Card with Autofill Helpers -->
+      <div class="predict-header-card">
+        <div class="predict-header-text">
+          <h2>New Customer Risk Assessment</h2>
+          <p>
+            Supply the customer's contract details, behavioral interactions, and satisfaction score. 
+            The saved Machine Learning pipeline will predict failure likelihood and output probability metrics.
+          </p>
+        </div>
+        <div class="preset-buttons">
+          <button type="button" class="btn-preset" onclick="fillScenario('low_risk')">
+            <i class="fa-solid fa-check-double" style="color: #34d399;"></i>
+            <span>Load Low Risk Sample</span>
+          </button>
+          <button type="button" class="btn-preset" onclick="fillScenario('high_risk')">
+            <i class="fa-solid fa-triangle-exclamation" style="color: #f87171;"></i>
+            <span>Load High Risk Sample</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Customer Prediction Form -->
+      <div class="prediction-form-card">
+        <form action="{{ url_for('predict') }}" method="POST" id="predictionForm">
+          
+          <!-- Section 1: Customer & Account Info -->
+          <div class="form-section-title">
+            <i class="fa-solid fa-building" style="color: #2563eb;"></i>
+            <span>1. Customer & Account Profile</span>
+          </div>
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="customer_name" class="form-label">Customer / Account Name</label>
+              <input type="text" name="customer_name" id="customer_name" class="form-control no-icon" placeholder="e.g. Acme Corporation" required value="Acme Corporation">
+              <span class="form-hint">Internal reference name</span>
+            </div>
+
+            <div class="form-group">
+              <label for="Country" class="form-label">Country</label>
+              <select name="Country" id="Country" class="form-select no-icon" required>
+                <option value="USA">USA</option>
+                <option value="UK">UK</option>
+                <option value="Canada">Canada</option>
+                <option value="Germany">Germany</option>
+                <option value="India">India</option>
+                <option value="Australia">Australia</option>
+                <option value="Singapore">Singapore</option>
+                <option value="UAE">UAE</option>
+              </select>
+              <span class="form-hint">Primary business location</span>
+            </div>
+
+            <div class="form-group">
+              <label for="Industry" class="form-label">Industry</label>
+              <select name="Industry" id="Industry" class="form-select no-icon" required>
+                <option value="IT">IT</option>
+                <option value="Finance">Finance</option>
+                <option value="Healthcare">Healthcare</option>
+                <option value="Retail">Retail</option>
+                <option value="Manufacturing">Manufacturing</option>
+                <option value="Education">Education</option>
+                <option value="Telecom">Telecom</option>
+              </select>
+              <span class="form-hint">Client industry domain</span>
+            </div>
+          </div>
+
+          <!-- Section 2: Contract Details & Valuations -->
+          <div class="form-section-title">
+            <i class="fa-solid fa-file-signature" style="color: #7c3aed;"></i>
+            <span>2. Contract Terms & Valuation</span>
+          </div>
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="Contract_Type" class="form-label">Contract Type</label>
+              <select name="Contract_Type" id="Contract_Type" class="form-select no-icon" required>
+                <option value="Basic">Basic</option>
+                <option value="Standard">Standard</option>
+                <option value="Premium">Premium</option>
+                <option value="Enterprise" selected>Enterprise</option>
+              </select>
+              <span class="form-hint">Tier of service plan</span>
+            </div>
+
+            <div class="form-group">
+              <label for="Contract_Term" class="form-label">Contract Term</label>
+              <select name="Contract_Term" id="Contract_Term" class="form-select no-icon" required>
+                <option value="1 Year" selected>1 Year</option>
+                <option value="2 Years">2 Years</option>
+                <option value="3 Years">3 Years</option>
+              </select>
+              <span class="form-hint">Contract commitment period</span>
+            </div>
+
+            <div class="form-group">
+              <label for="Contract_Value" class="form-label">Contract Value ($)</label>
+              <input type="number" step="0.01" min="0" max="10000000" name="Contract_Value" id="Contract_Value" class="form-control no-icon" placeholder="e.g. 75000" required value="75000">
+              <span class="form-hint">Total dollar valuation of current contract</span>
+            </div>
+
+            <div class="form-group">
+              <label for="Discount_Percentage" class="form-label">Discount Percentage (%)</label>
+              <input type="number" step="0.1" min="0" max="100" name="Discount_Percentage" id="Discount_Percentage" class="form-control no-icon" placeholder="e.g. 10.0" required value="10.0">
+              <span class="form-hint">Discount applied on contract</span>
+            </div>
+
+            <div class="form-group">
+              <label for="Customer_Tenure_Years" class="form-label">Customer Tenure (Years)</label>
+              <input type="number" step="0.1" min="0" max="50" name="Customer_Tenure_Years" id="Customer_Tenure_Years" class="form-control no-icon" placeholder="e.g. 3.5" required value="3.5">
+              <span class="form-hint">Length of partnership in years</span>
+            </div>
+
+            <div class="form-group">
+              <label for="Previous_Renewals" class="form-label">Previous Renewals Count</label>
+              <input type="number" step="1" min="0" max="50" name="Previous_Renewals" id="Previous_Renewals" class="form-control no-icon" placeholder="e.g. 2" required value="2">
+              <span class="form-hint">Number of past contract renewals</span>
+            </div>
+
+            <div class="form-group">
+              <label for="Previous_Contract_Value" class="form-label">Previous Contract Value ($)</label>
+              <input type="number" step="0.01" min="0" max="10000000" name="Previous_Contract_Value" id="Previous_Contract_Value" class="form-control no-icon" placeholder="e.g. 68000" required value="68000">
+              <span class="form-hint">Valuation of last renewed contract</span>
+            </div>
+
+            <div class="form-group">
+              <label for="Days_to_Expiry" class="form-label">Days to Expiry</label>
+              <input type="number" step="1" min="0" max="1000" name="Days_to_Expiry" id="Days_to_Expiry" class="form-control no-icon" placeholder="e.g. 30" required value="30">
+              <span class="form-hint">Days remaining until contract expires</span>
+            </div>
+
+            <div class="form-group">
+              <label for="Competitor_Offer" class="form-label">Competitor Offer Present?</label>
+              <select name="Competitor_Offer" id="Competitor_Offer" class="form-select no-icon" required>
+                <option value="No" selected>No</option>
+                <option value="Yes">Yes</option>
+              </select>
+              <span class="form-hint">Customer actively considering rival offer</span>
+            </div>
+          </div>
+
+          <!-- Section 3: Engagement, Usage & Satisfaction -->
+          <div class="form-section-title">
+            <i class="fa-solid fa-chart-line" style="color: #059669;"></i>
+            <span>3. Engagement, Support & Health Scores</span>
+          </div>
+          <div class="form-grid-3">
+            <div class="form-group">
+              <label for="Satisfaction_Score" class="form-label">Satisfaction Score (1.0 to 10.0)</label>
+              <input type="number" step="0.1" min="1.0" max="10.0" name="Satisfaction_Score" id="Satisfaction_Score" class="form-control no-icon" placeholder="e.g. 8.2" required value="8.2">
+              <span class="form-hint">CSAT / NPS rating on 1-10 scale</span>
+            </div>
+
+            <div class="form-group">
+              <label for="Product_Usage_Percentage" class="form-label">Product Usage Percentage (%)</label>
+              <input type="number" step="0.1" min="0" max="100" name="Product_Usage_Percentage" id="Product_Usage_Percentage" class="form-control no-icon" placeholder="e.g. 85.0" required value="85.0">
+              <span class="form-hint">Feature adoption & license utilization</span>
+            </div>
+
+            <div class="form-group">
+              <label for="Support_Tickets" class="form-label">Support Tickets Raised</label>
+              <input type="number" step="1" min="0" max="100" name="Support_Tickets" id="Support_Tickets" class="form-control no-icon" placeholder="e.g. 2" required value="2">
+              <span class="form-hint">Issues opened in past cycle</span>
+            </div>
+
+            <div class="form-group">
+              <label for="Avg_Response_Time_Hours" class="form-label">Avg Support Response Time (Hours)</label>
+              <input type="number" step="0.1" min="0.1" max="100" name="Avg_Response_Time_Hours" id="Avg_Response_Time_Hours" class="form-control no-icon" placeholder="e.g. 2.5" required value="2.5">
+              <span class="form-hint">Average turnaround time on support tickets</span>
+            </div>
+
+            <div class="form-group">
+              <label for="Payment_Delay_Days" class="form-label">Payment Delay (Days)</label>
+              <input type="number" step="1" min="0" max="180" name="Payment_Delay_Days" id="Payment_Delay_Days" class="form-control no-icon" placeholder="e.g. 0" required value="0">
+              <span class="form-hint">Days past invoice payment due date</span>
+            </div>
+
+            <div class="form-group">
+              <label for="Last_Interaction_Days" class="form-label">Last Interaction (Days Ago)</label>
+              <input type="number" step="1" min="0" max="365" name="Last_Interaction_Days" id="Last_Interaction_Days" class="form-control no-icon" placeholder="e.g. 7" required value="7">
+              <span class="form-hint">Days since last contact with account team</span>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <div style="margin-top: 2rem; display: flex; justify-content: flex-end; gap: 1rem;">
+            <a href="{{ url_for('dashboard') }}" class="btn-secondary-action">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>Cancel</span>
+            </a>
+            <button type="submit" class="btn-primary-gradient" style="width: auto; padding: 0.85rem 2.25rem;">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>Predict Renewal Risk</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Scenario Autofill Functionality for Testing
+  function fillScenario(type) {
+    if (type === 'low_risk') {
+      document.getElementById('customer_name').value = 'Apex Tech Solutions';
+      document.getElementById('Country').value = 'USA';
+      document.getElementById('Industry').value = 'IT';
+      document.getElementById('Contract_Type').value = 'Enterprise';
+      document.getElementById('Contract_Term').value = '2 Years';
+      document.getElementById('Contract_Value').value = 95000;
+      document.getElementById('Discount_Percentage').value = 8.5;
+      document.getElementById('Customer_Tenure_Years').value = 4.2;
+      document.getElementById('Previous_Renewals').value = 3;
+      document.getElementById('Previous_Contract_Value').value = 88000;
+      document.getElementById('Days_to_Expiry').value = 60;
+      document.getElementById('Competitor_Offer').value = 'No';
+      document.getElementById('Satisfaction_Score').value = 9.1;
+      document.getElementById('Product_Usage_Percentage').value = 92.0;
+      document.getElementById('Support_Tickets').value = 2;
+      document.getElementById('Avg_Response_Time_Hours').value = 1.8;
+      document.getElementById('Payment_Delay_Days').value = 0;
+      document.getElementById('Last_Interaction_Days').value = 5;
+    } else if (type === 'high_risk') {
+      document.getElementById('customer_name').value = 'Vanguard Logistics';
+      document.getElementById('Country').value = 'UK';
+      document.getElementById('Industry').value = 'Retail';
+      document.getElementById('Contract_Type').value = 'Basic';
+      document.getElementById('Contract_Term').value = '1 Year';
+      document.getElementById('Contract_Value').value = 18000;
+      document.getElementById('Discount_Percentage').value = 2.0;
+      document.getElementById('Customer_Tenure_Years').value = 0.8;
+      document.getElementById('Previous_Renewals').value = 0;
+      document.getElementById('Previous_Contract_Value').value = 0;
+      document.getElementById('Days_to_Expiry').value = 7;
+      document.getElementById('Competitor_Offer').value = 'Yes';
+      document.getElementById('Satisfaction_Score').value = 2.4;
+      document.getElementById('Product_Usage_Percentage').value = 14.5;
+      document.getElementById('Support_Tickets').value = 16;
+      document.getElementById('Avg_Response_Time_Hours').value = 18.0;
+      document.getElementById('Payment_Delay_Days').value = 45;
+      document.getElementById('Last_Interaction_Days').value = 75;
+    }
+  }
+</script>
+{% endblock %}

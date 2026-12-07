@@ -1,0 +1,258 @@
+{% extends 'base.html' %}
+
+{% block title %}Model Performance - Customer Renewal Risk{% endblock %}
+
+{% block content %}
+<div class="app-wrapper">
+  <!-- Navigation Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="{{ url_for('dashboard') }}" class="sidebar-brand">
+        <div class="brand-icon-box">
+          <i class="fa-solid fa-chart-pie"></i>
+        </div>
+        <div class="brand-text">
+          <h2>Renewal AI</h2>
+          <span>Risk Analytics</span>
+        </div>
+      </a>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="sidebar-heading">Navigation</li>
+      <li>
+        <a href="{{ url_for('dashboard') }}" class="sidebar-link">
+          <i class="fa-solid fa-gauge-high"></i>
+          <span>Dashboard</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('predict') }}" class="sidebar-link">
+          <i class="fa-solid fa-user-check"></i>
+          <span>Customer Prediction</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('model_performance') }}" class="sidebar-link active">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Model Performance</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <a href="{{ url_for('logout') }}" class="sidebar-logout">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+        <span>Logout</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content Wrapper -->
+  <div class="main-wrapper">
+    <!-- Top Section Header -->
+    <header class="top-header">
+      <div class="header-title-box">
+        <h1>
+          <i class="fa-solid fa-chart-line" style="color: #7c3aed;"></i>
+          Model Performance & Evaluation
+        </h1>
+        <p>Machine Learning Pipeline Architecture, Benchmark Metrics, & Feature Importance</p>
+      </div>
+
+      <div class="header-user-actions">
+        <div class="welcome-pill">
+          <div class="user-avatar-sm">
+            {{ (user.fullname or user.username)[0] | upper }}
+          </div>
+          <span>Welcome, <strong>{{ user.fullname or user.username }}</strong></span>
+        </div>
+
+        <a href="{{ url_for('logout') }}" class="btn-header-logout" title="Sign out">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          <span>Logout</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Content Body -->
+    <main class="content-body">
+      <!-- KPI Metrics Cards for Deployed Decision Tree Pipeline -->
+      <div class="summary-cards-grid">
+        <div class="kpi-card kpi-blue">
+          <div class="kpi-top">
+            <span class="kpi-title">Accuracy</span>
+            <div class="kpi-icon-badge"><i class="fa-solid fa-bullseye"></i></div>
+          </div>
+          <div class="kpi-value">67.70%</div>
+          <div class="kpi-subtitle">Overall test correctness</div>
+        </div>
+
+        <div class="kpi-card kpi-purple">
+          <div class="kpi-top">
+            <span class="kpi-title">Precision</span>
+            <div class="kpi-icon-badge"><i class="fa-solid fa-crosshairs"></i></div>
+          </div>
+          <div class="kpi-value">54.50%</div>
+          <div class="kpi-subtitle">Positive predictive value</div>
+        </div>
+
+        <div class="kpi-card kpi-green">
+          <div class="kpi-top">
+            <span class="kpi-title">Recall (Sensitivity)</span>
+            <div class="kpi-icon-badge"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+          </div>
+          <div class="kpi-value">67.54%</div>
+          <div class="kpi-subtitle">At-risk capture rate</div>
+        </div>
+
+        <div class="kpi-card kpi-amber">
+          <div class="kpi-top">
+            <span class="kpi-title">F1-Score</span>
+            <div class="kpi-icon-badge"><i class="fa-solid fa-scale-balanced"></i></div>
+          </div>
+          <div class="kpi-value">60.32%</div>
+          <div class="kpi-subtitle">Harmonic mean balance</div>
+        </div>
+      </div>
+
+      <!-- Model Comparison & Pipeline Architecture Cards -->
+      <div class="charts-grid">
+        <!-- Comparison Chart -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-header-left">
+              <h3><i class="fa-solid fa-code-compare" style="color: #2563eb;"></i> Benchmark Algorithm Comparison</h3>
+              <p>Decision Tree vs Random Forest vs Logistic Regression</p>
+            </div>
+            <span class="chart-badge">Benchmarked</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="modelComparisonChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Top Feature Importance Bar Chart -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-header-left">
+              <h3><i class="fa-solid fa-ranking-star" style="color: #7c3aed;"></i> Top Predictive Risk Drivers</h3>
+              <p>Feature importance weights from the Decision Tree classifier</p>
+            </div>
+            <span class="chart-badge">Importance</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="featureImportanceChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Technical Architecture Breakdown Card -->
+      <div class="summary-details-card">
+        <h3 style="font-size: 1.15rem; font-weight: 700; color: #1e293b; margin-bottom: 1.25rem;">
+          <i class="fa-solid fa-gears" style="color: #2563eb; margin-right: 0.5rem;"></i>
+          Production Machine Learning Pipeline Architecture
+        </h3>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem;">
+            <h4 style="font-size: 0.95rem; font-weight: 700; color: #1e293b; margin-bottom: 0.5rem;">
+              <i class="fa-solid fa-arrow-down-1-9" style="color: #2563eb;"></i> 1. Numerical Pipeline
+            </h4>
+            <p style="font-size: 0.85rem; color: #64748b; line-height: 1.5;">
+              Features (Contract Value, Tenure, Support Tickets, Discount %, Days to Expiry, Usage %) undergo 
+              <strong>SimpleImputer(strategy='median')</strong> followed by <strong>StandardScaler()</strong> for variance normalization.
+            </p>
+          </div>
+
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem;">
+            <h4 style="font-size: 0.95rem; font-weight: 700; color: #1e293b; margin-bottom: 0.5rem;">
+              <i class="fa-solid fa-font" style="color: #7c3aed;"></i> 2. Categorical Pipeline
+            </h4>
+            <p style="font-size: 0.85rem; color: #64748b; line-height: 1.5;">
+              Categorical attributes (Country, Industry, Contract Type, Contract Term, Competitor Offer) are processed via 
+              <strong>SimpleImputer(strategy='most_frequent')</strong> and <strong>OneHotEncoder(handle_unknown='ignore')</strong>.
+            </p>
+          </div>
+
+          <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.25rem;">
+            <h4 style="font-size: 0.95rem; font-weight: 700; color: #1e293b; margin-bottom: 0.5rem;">
+              <i class="fa-solid fa-tree" style="color: #059669;"></i> 3. Decision Tree Classifier
+            </h4>
+            <p style="font-size: 0.85rem; color: #64748b; line-height: 1.5;">
+              Trained with <strong>max_depth=15</strong>, <strong>min_samples_leaf=10</strong>, and 
+              <strong>class_weight='balanced'</strong> to counteract class imbalance between successful (63%) and failed renewals (37%).
+            </p>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const dashboardChartsData = {{ charts_json | safe }};
+</script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+  // Render Feature Importance Chart on performance page
+  document.addEventListener('DOMContentLoaded', function() {
+    const featCtx = document.getElementById('featureImportanceChart');
+    if (featCtx) {
+      new Chart(featCtx, {
+        type: 'bar',
+        data: {
+          labels: [
+            'Days to Expiry',
+            'Last Interaction Days',
+            'Competitor Offer (Yes)',
+            'Product Usage %',
+            'Discount %',
+            'Avg Response Time',
+            'Satisfaction Score',
+            'Contract Value'
+          ],
+          datasets: [{
+            label: 'Feature Weight',
+            data: [0.218, 0.176, 0.120, 0.110, 0.058, 0.044, 0.042, 0.038],
+            backgroundColor: 'rgba(124, 58, 237, 0.85)',
+            borderColor: '#7c3aed',
+            borderWidth: 1,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return ` Importance: ${(context.parsed.x * 100).toFixed(1)}%`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              max: 0.25,
+              grid: { color: '#f1f5f9' },
+              ticks: {
+                callback: function(v) { return (v * 100).toFixed(0) + '%'; }
+              }
+            },
+            y: {
+              grid: { display: false }
+            }
+          }
+        }
+      });
+    }
+  });
+</script>
+{% endblock %}

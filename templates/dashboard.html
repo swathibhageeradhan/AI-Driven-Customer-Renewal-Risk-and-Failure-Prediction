@@ -1,0 +1,326 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Customer Renewal Risk Prediction{% endblock %}
+
+{% block content %}
+<div class="app-wrapper">
+  <!-- Navigation Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="{{ url_for('dashboard') }}" class="sidebar-brand">
+        <div class="brand-icon-box">
+          <i class="fa-solid fa-chart-pie"></i>
+        </div>
+        <div class="brand-text">
+          <h2>Renewal AI</h2>
+          <span>Risk Analytics</span>
+        </div>
+      </a>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="sidebar-heading">Navigation</li>
+      <li>
+        <a href="{{ url_for('dashboard') }}" class="sidebar-link active">
+          <i class="fa-solid fa-gauge-high"></i>
+          <span>Dashboard</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('predict') }}" class="sidebar-link">
+          <i class="fa-solid fa-user-check"></i>
+          <span>Customer Prediction</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('model_performance') }}" class="sidebar-link">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Model Performance</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <a href="{{ url_for('logout') }}" class="sidebar-logout">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+        <span>Logout</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content Wrapper -->
+  <div class="main-wrapper">
+    <!-- Top Section Header -->
+    <header class="top-header">
+      <div class="header-title-box">
+        <h1>
+          <i class="fa-solid fa-brain" style="color: #7c3aed;"></i>
+          Customer Renewal Risk Prediction
+        </h1>
+        <p>Enterprise Machine Learning Pipeline & Contract Failure Analytics</p>
+      </div>
+
+      <div class="header-user-actions">
+        <div class="welcome-pill">
+          <div class="user-avatar-sm">
+            {{ (user.fullname or user.username)[0] | upper }}
+          </div>
+          <span>Welcome, <strong>{{ user.fullname or user.username }}</strong></span>
+        </div>
+
+        <a href="{{ url_for('logout') }}" class="btn-header-logout" title="Sign out">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          <span>Logout</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Content Body -->
+    <main class="content-body">
+      <!-- Flash Messages -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+              <i class="fa-solid {% if category == 'success' %}fa-circle-check{% elif category == 'danger' %}fa-triangle-exclamation{% else %}fa-circle-info{% endif %}"></i>
+              <div>{{ message }}</div>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <!-- Section Title & Quick Predict Action -->
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <h2 style="font-size: 1.35rem; font-weight: 800; color: #1e293b;">Executive Overview</h2>
+          <p style="color: #64748b; font-size: 0.9rem;">Dataset benchmarks, renewal distribution metrics, and model performance metrics</p>
+        </div>
+        <a href="{{ url_for('predict') }}" class="btn-primary-gradient" style="width: auto; padding: 0.75rem 1.4rem;">
+          <i class="fa-solid fa-user-plus"></i>
+          <span>Predict New Customer</span>
+        </a>
+      </div>
+
+      <!-- Dashboard Summary Cards (5 Required KPI Cards) -->
+      <div class="summary-cards-grid">
+        <!-- 1. Total Customers -->
+        <div class="kpi-card kpi-blue">
+          <div class="kpi-top">
+            <span class="kpi-title">Total Customers</span>
+            <div class="kpi-icon-badge">
+              <i class="fa-solid fa-users"></i>
+            </div>
+          </div>
+          <div class="kpi-value">{{ summary.total_customers or '895,117' }}</div>
+          <div class="kpi-subtitle">
+            <i class="fa-solid fa-database"></i> Evaluated accounts
+          </div>
+        </div>
+
+        <!-- 2. Successful Renewals -->
+        <div class="kpi-card kpi-green">
+          <div class="kpi-top">
+            <span class="kpi-title">Successful Renewals</span>
+            <div class="kpi-icon-badge">
+              <i class="fa-solid fa-circle-check"></i>
+            </div>
+          </div>
+          <div class="kpi-value">{{ summary.successful_renewals or '563,758' }}</div>
+          <div class="kpi-subtitle">
+            <i class="fa-solid fa-arrow-trend-up" style="color: #10b981;"></i> Retained contracts
+          </div>
+        </div>
+
+        <!-- 3. Failed Renewals -->
+        <div class="kpi-card kpi-red">
+          <div class="kpi-top">
+            <span class="kpi-title">Failed Renewals</span>
+            <div class="kpi-icon-badge">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+          </div>
+          <div class="kpi-value">{{ summary.failed_renewals or '331,359' }}</div>
+          <div class="kpi-subtitle">
+            <i class="fa-solid fa-arrow-trend-down" style="color: #ef4444;"></i> Churned accounts
+          </div>
+        </div>
+
+        <!-- 4. Renewal Success Percentage -->
+        <div class="kpi-card kpi-purple">
+          <div class="kpi-top">
+            <span class="kpi-title">Success Rate</span>
+            <div class="kpi-icon-badge">
+              <i class="fa-solid fa-percent"></i>
+            </div>
+          </div>
+          <div class="kpi-value">{{ summary.success_percentage or '62.98' }}%</div>
+          <div class="kpi-subtitle">
+            <i class="fa-solid fa-shield-heart" style="color: #7c3aed;"></i> Overall retention
+          </div>
+        </div>
+
+        <!-- 5. Renewal Failure Percentage -->
+        <div class="kpi-card kpi-amber">
+          <div class="kpi-top">
+            <span class="kpi-title">Failure Rate</span>
+            <div class="kpi-icon-badge">
+              <i class="fa-solid fa-chart-pie"></i>
+            </div>
+          </div>
+          <div class="kpi-value">{{ summary.failure_percentage or '37.02' }}%</div>
+          <div class="kpi-subtitle">
+            <i class="fa-solid fa-bell" style="color: #d97706;"></i> Risk exposure
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts & Visualizations Grid (6 Charts using Chart.js) -->
+      <div class="charts-grid">
+        <!-- Chart 1: Renewal Status Distribution (Pie Chart) -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-header-left">
+              <h3><i class="fa-solid fa-chart-pie" style="color: #10b981;"></i> Renewal Status Distribution</h3>
+              <p>Proportion of successful vs failed contract renewals</p>
+            </div>
+            <span class="chart-badge">Pie Chart</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="renewalStatusPieChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 2: Customer Renewal Failure (Bar Chart) -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-header-left">
+              <h3><i class="fa-solid fa-chart-column" style="color: #ef4444;"></i> Customer Renewal Failure Count</h3>
+              <p>Direct volumetric comparison between outcomes</p>
+            </div>
+            <span class="chart-badge">Bar Chart</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="renewalFailureBarChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 3: Contract Value Distribution (Histogram) -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-header-left">
+              <h3><i class="fa-solid fa-file-invoice-dollar" style="color: #6366f1;"></i> Contract Value Distribution</h3>
+              <p>Histogram of contract valuations across client tiers</p>
+            </div>
+            <span class="chart-badge">Histogram</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="contractValueHistChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 4: Customer Satisfaction Distribution -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-header-left">
+              <h3><i class="fa-solid fa-face-smile" style="color: #0ea5e9;"></i> Customer Satisfaction Distribution</h3>
+              <p>Frequency distribution of customer satisfaction ratings</p>
+            </div>
+            <span class="chart-badge">Score Rating</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="satisfactionDistChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 5: Renewal Failure by Contract Type -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-header-left">
+              <h3><i class="fa-solid fa-layer-group" style="color: #8b5cf6;"></i> Renewal Failure by Contract Type</h3>
+              <p>Renewal outcomes segmented across Basic, Standard, Premium & Enterprise</p>
+            </div>
+            <span class="chart-badge">Segmented</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="contractTypeRiskChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 6: Model Performance Comparison -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <div class="chart-header-left">
+              <h3><i class="fa-solid fa-square-poll-vertical" style="color: #2563eb;"></i> Model Performance Comparison</h3>
+              <p>Decision Tree vs Random Forest vs Logistic Regression metrics</p>
+            </div>
+            <span class="chart-badge">Algorithm Comparison</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="modelComparisonChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Predictions History Table -->
+      {% if recent_preds %}
+      <div class="summary-details-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+          <h3 style="font-size: 1.1rem; font-weight: 700; color: #1e293b;">
+            <i class="fa-solid fa-clock-rotate-left" style="color: #6366f1; margin-right: 0.5rem;"></i>
+            Recent Prediction Invocations
+          </h3>
+          <span style="font-size: 0.8rem; color: #64748b;">Last {{ recent_preds | length }} predictions</span>
+        </div>
+
+        <div style="overflow-x: auto;">
+          <table style="width: 100%; border-collapse: collapse; font-size: 0.9rem;">
+            <thead>
+              <tr style="background: #f8fafc; border-bottom: 2px solid #e2e8f0; text-align: left;">
+                <th style="padding: 0.75rem 1rem; color: #64748b;">Customer</th>
+                <th style="padding: 0.75rem 1rem; color: #64748b;">Contract Type</th>
+                <th style="padding: 0.75rem 1rem; color: #64748b;">Value</th>
+                <th style="padding: 0.75rem 1rem; color: #64748b;">Satisfaction</th>
+                <th style="padding: 0.75rem 1rem; color: #64748b;">Failure Prob</th>
+                <th style="padding: 0.75rem 1rem; color: #64748b;">Prediction Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in recent_preds %}
+              <tr style="border-bottom: 1px solid #f1f5f9;">
+                <td style="padding: 0.85rem 1rem; font-weight: 600; color: #1e293b;">{{ p.customer_name }}</td>
+                <td style="padding: 0.85rem 1rem;">{{ p.contract_type }}</td>
+                <td style="padding: 0.85rem 1rem;">${{ "{:,.2f}".format(p.contract_value) }}</td>
+                <td style="padding: 0.85rem 1rem;">{{ p.satisfaction_score }} / 10</td>
+                <td style="padding: 0.85rem 1rem; font-weight: 700; color: {% if p.prediction == 1 %}#dc2626{% else %}#059669{% endif %};">
+                  {{ p.failure_prob }}%
+                </td>
+                <td style="padding: 0.85rem 1rem;">
+                  {% if p.prediction == 1 %}
+                    <span style="background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; padding: 0.25rem 0.65rem; border-radius: 50px; font-size: 0.775rem; font-weight: 700;">
+                      <i class="fa-solid fa-triangle-exclamation"></i> Renewal Risk (1)
+                    </span>
+                  {% else %}
+                    <span style="background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; padding: 0.25rem 0.65rem; border-radius: 50px; font-size: 0.775rem; font-weight: 700;">
+                      <i class="fa-solid fa-circle-check"></i> Likely to Renew (0)
+                    </span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endif %}
+    </main>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Injected real dataset charts data
+  const dashboardChartsData = {{ charts_json | safe }};
+</script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

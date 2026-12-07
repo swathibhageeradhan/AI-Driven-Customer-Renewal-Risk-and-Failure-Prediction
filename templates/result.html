@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+
+{% block title %}Customer Renewal Prediction - Result{% endblock %}
+
+{% block content %}
+<div class="app-wrapper">
+  <!-- Navigation Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <a href="{{ url_for('dashboard') }}" class="sidebar-brand">
+        <div class="brand-icon-box">
+          <i class="fa-solid fa-chart-pie"></i>
+        </div>
+        <div class="brand-text">
+          <h2>Renewal AI</h2>
+          <span>Risk Analytics</span>
+        </div>
+      </a>
+    </div>
+
+    <ul class="sidebar-menu">
+      <li class="sidebar-heading">Navigation</li>
+      <li>
+        <a href="{{ url_for('dashboard') }}" class="sidebar-link">
+          <i class="fa-solid fa-gauge-high"></i>
+          <span>Dashboard</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('predict') }}" class="sidebar-link active">
+          <i class="fa-solid fa-user-check"></i>
+          <span>Customer Prediction</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('model_performance') }}" class="sidebar-link">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Model Performance</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <a href="{{ url_for('logout') }}" class="sidebar-logout">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i>
+        <span>Logout</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content Wrapper -->
+  <div class="main-wrapper">
+    <!-- Top Section Header -->
+    <header class="top-header">
+      <div class="header-title-box">
+        <h1>
+          <i class="fa-solid fa-square-poll-vertical" style="color: #7c3aed;"></i>
+          Customer Renewal Prediction
+        </h1>
+        <p>Inference Result & Probability Intelligence Report</p>
+      </div>
+
+      <div class="header-user-actions">
+        <div class="welcome-pill">
+          <div class="user-avatar-sm">
+            {{ (user.fullname or user.username)[0] | upper }}
+          </div>
+          <span>Welcome, <strong>{{ user.fullname or user.username }}</strong></span>
+        </div>
+
+        <a href="{{ url_for('logout') }}" class="btn-header-logout" title="Sign out">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          <span>Logout</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Content Body -->
+    <main class="content-body">
+      
+      <!-- Section Tag -->
+      <div style="margin-bottom: 1.25rem;">
+        <span style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(124, 58, 237, 0.15)); color: #7c3aed; padding: 0.35rem 0.9rem; border-radius: 50px; font-size: 0.825rem; font-weight: 700; border: 1px solid rgba(124, 58, 237, 0.25);">
+          <i class="fa-solid fa-brain"></i> Customer Renewal Prediction Analysis
+        </span>
+      </div>
+
+      <!-- Final Renewal Status Banner (Red if 1, Green if 0) -->
+      {% if prediction == 1 %}
+        <!-- RED RISK BANNER (Prediction 1) -->
+        <div class="result-banner result-banner-risk">
+          <div class="result-icon-circle">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          
+          <div style="text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85rem; font-weight: 800; opacity: 0.9; margin-bottom: 0.35rem;">
+            Customer Renewal Prediction: Failure Risk (1)
+          </div>
+
+          <h2 class="result-status-title" style="color: #ffffff;">Customer is at Risk of Renewal Failure</h2>
+          
+          <p class="result-status-desc">
+            The machine learning model flags <strong>{{ customer_name }}</strong> as high risk for non-renewal. Immediate proactive account retention measures, executive check-in, or customized commercial incentives are recommended.
+          </p>
+
+          <div style="background: rgba(0, 0, 0, 0.3); padding: 0.5rem 1.5rem; border-radius: 50px; font-weight: 700; font-size: 0.95rem; border: 1.5px solid rgba(255, 255, 255, 0.4); display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-circle-xmark" style="color: #fca5a5;"></i>
+            <span>Final Renewal Status: <strong>At Risk of Contract Failure (Class 1)</strong></span>
+          </div>
+        </div>
+      {% else %}
+        <!-- GREEN SUCCESS BANNER (Prediction 0) -->
+        <div class="result-banner result-banner-safe">
+          <div class="result-icon-circle">
+            <i class="fa-solid fa-shield-check"></i>
+          </div>
+          
+          <div style="text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.85rem; font-weight: 800; opacity: 0.9; margin-bottom: 0.35rem;">
+            Customer Renewal Prediction: Renewal Success (0)
+          </div>
+
+          <h2 class="result-status-title" style="color: #ffffff;">Customer is Likely to Renew Successfully</h2>
+          
+          <p class="result-status-desc">
+            The machine learning model predicts <strong>{{ customer_name }}</strong> has strong renewal intent. Engagement metrics, product adoption, and health indicators reflect positive contract retention.
+          </p>
+
+          <div style="background: rgba(0, 0, 0, 0.3); padding: 0.5rem 1.5rem; border-radius: 50px; font-weight: 700; font-size: 0.95rem; border: 1.5px solid rgba(255, 255, 255, 0.4); display: flex; align-items: center; gap: 0.5rem;">
+            <i class="fa-solid fa-circle-check" style="color: #86efac;"></i>
+            <span>Final Renewal Status: <strong>Likely to Renew Successfully (Class 0)</strong></span>
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- Dual Probability Metric Gauges -->
+      <div class="prob-gauges-container">
+        <!-- Renewal Failure Probability -->
+        <div class="prob-card">
+          <div class="prob-card-title">Renewal Failure Probability</div>
+          <div class="prob-card-number prob-red">{{ failure_prob }}%</div>
+          <div class="prob-progress-bar-bg">
+            <div class="prob-progress-fill fill-red" style="width: {{ failure_prob }}%;"></div>
+          </div>
+          <small style="color: #64748b; margin-top: 0.75rem; display: block;">
+            Likelihood of contract cancellation, lapse, or churn
+          </small>
+        </div>
+
+        <!-- Renewal Success Probability -->
+        <div class="prob-card">
+          <div class="prob-card-title">Renewal Success Probability</div>
+          <div class="prob-card-number prob-green">{{ success_prob }}%</div>
+          <div class="prob-progress-bar-bg">
+            <div class="prob-progress-fill fill-green" style="width: {{ success_prob }}%;"></div>
+          </div>
+          <small style="color: #64748b; margin-top: 0.75rem; display: block;">
+            Likelihood of successful contract extension and renewal
+          </small>
+        </div>
+      </div>
+
+      <!-- Customer Input Attributes Summary Grid -->
+      <div class="summary-details-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+          <h3 style="font-size: 1.15rem; font-weight: 700; color: #1e293b;">
+            <i class="fa-solid fa-clipboard-list" style="color: #7c3aed; margin-right: 0.5rem;"></i>
+            Customer Evaluation Parameters
+          </h3>
+          <span style="font-size: 0.85rem; color: #64748b;">Features evaluated by ML Decision Pipeline</span>
+        </div>
+
+        <div class="summary-table-grid">
+          {% for key, val in customer_summary.items() %}
+            <div class="summary-item">
+              <div class="summary-item-label">{{ key }}</div>
+              <div class="summary-item-val">{{ val }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Action Navigation Buttons (Predict another customer & Return to Dashboard) -->
+      <div class="result-actions-bar">
+        <a href="{{ url_for('predict') }}" class="btn-primary-gradient" style="width: auto; padding: 0.9rem 2rem;">
+          <i class="fa-solid fa-rotate-right"></i>
+          <span>Predict Another Customer</span>
+        </a>
+        <a href="{{ url_for('dashboard') }}" class="btn-secondary-action">
+          <i class="fa-solid fa-house"></i>
+          <span>Return to Dashboard</span>
+        </a>
+      </div>
+
+    </main>
+  </div>
+</div>
+{% endblock %}
